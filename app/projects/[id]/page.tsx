@@ -2,9 +2,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
-  Wifi, ArrowLeft, Plus, Trash2, Globe, Radio, LogOut, ChevronDown,
+  Wifi, ArrowLeft, Plus, Trash2, Globe, Radio, LogOut, ChevronDown, Sparkles,
 } from 'lucide-react'
-import { getUser, getProject, saveProject, saveUser } from '@/lib/store'
+import { getUser, getProject, saveProject, saveUser, generateDemoSites } from '@/lib/store'
 import {
   WifiProject, WifiSite, WifiUser, WifiRole,
   SiteType, SiteStatus,
@@ -119,10 +119,22 @@ function SitesPanel({ project, onUpdate, canEdit }: { project: WifiProject; onUp
     onUpdate()
   }
 
+  function loadDemoSites() {
+    const updated = { ...project, sites: [...project.sites, ...generateDemoSites(150)] }
+    saveProject(updated)
+    onUpdate()
+  }
+
   return (
     <div className="space-y-4">
       {canEdit && (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          {project.sites.length === 0 && (
+            <button onClick={loadDemoSites}
+              className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
+              <Sparkles className="w-3.5 h-3.5" /> Load Demo Sites (150)
+            </button>
+          )}
           <button onClick={() => setAddOpen(true)}
             className="flex items-center gap-1.5 bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
             <Plus className="w-3.5 h-3.5" /> Add Site

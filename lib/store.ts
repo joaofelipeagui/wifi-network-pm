@@ -141,6 +141,7 @@ const STATUS_WEIGHTS: SiteStatus[] = [
 ]
 
 function generateExtraSites(count: number, startIdx: number, now: string): WifiSite[] {
+  const salt = Date.now()
   const sites: WifiSite[] = []
   for (let i = 0; i < count; i++) {
     const idx = startIdx + i
@@ -153,7 +154,7 @@ function generateExtraSites(count: number, startIdx: number, now: string): WifiS
     const jitterLat = (sr(seed + 4, -50, 50) / 1000)
     const jitterLng = (sr(seed + 5, -50, 50) / 1000)
     sites.push({
-      id:        `site_gen_${idx}`,
+      id:        `site_gen_${salt}_${idx}`,
       name:      `${SITE_TYPE_PREFIX[siteType]} — ${loc.city} ${sr(seed + 6, 2, 99)}`,
       address:   `${['Av.', 'Rua', 'Calle', 'Rod.'][sr(seed + 7, 0, 3)]} ${['Central', 'Industrial', 'Norte', 'Principal', 'Comercial'][sr(seed + 8, 0, 4)]} ${sr(seed + 9, 100, 4999)}`,
       city:      loc.city,
@@ -168,6 +169,11 @@ function generateExtraSites(count: number, startIdx: number, now: string): WifiS
     })
   }
   return sites
+}
+
+// Generate a standalone batch of demo sites that can be appended to any project.
+export function generateDemoSites(count: number = 150): WifiSite[] {
+  return generateExtraSites(count, 1, new Date().toISOString())
 }
 
 export function createSampleProject(): WifiProject {
