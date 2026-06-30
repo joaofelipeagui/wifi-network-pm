@@ -1,7 +1,8 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { WifiProject, WifiSite, SITE_TYPE_LABELS } from '@/lib/types'
-import { Truck, Package, CheckCircle, Clock, AlertTriangle, Boxes } from 'lucide-react'
+import { Truck, CheckCircle, Clock, AlertTriangle, Boxes, Plane, Ship } from 'lucide-react'
+import { LogisticsMap, pickHubAndMode, TransportMode } from './LogisticsMap'
 
 interface Props { project: WifiProject }
 
@@ -11,11 +12,15 @@ interface Shipment {
   siteId:   string
   siteName: string
   country:  string
+  lat:      number
+  lng:      number
   apModel:  string
   qty:      number
   status:   ShipmentStatus
   eta:      string
   carrier:  string
+  hub:      string
+  mode:     TransportMode
 }
 
 function sr(seed: number, min: number, max: number): number {
@@ -38,17 +43,28 @@ function buildShipments(sites: WifiSite[]): Shipment[] {
       site.status === 'surveying' ? (sr(seed, 0, 1) === 0 ? 'pending' : 'in_transit') :
       'pending'
     const etaDays = status === 'delivered' ? 0 : sr(seed + 1, 2, 21)
+    const { hub, mode } = pickHubAndMode(site, seed + 10)
     return {
       siteId:   site.id,
       siteName: site.name,
       country:  site.country,
+      lat:      site.lat,
+      lng:      site.lng,
       apModel:  AP_MODELS[sr(seed + 2, 0, AP_MODELS.length - 1)],
       qty:      site.apCount,
       status,
       eta:      status === 'delivered' ? 'Delivered' : new Date(Date.now() + etaDays * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       carrier:  CARRIERS[sr(seed + 3, 0, CARRIERS.length - 1)],
+      hub,
+      mode,
     }
   })
+}
+
+const MODE_META: Record<TransportMode, { label: string; color: string; icon: React.ElementType }> = {
+  road: { label: 'Road', color: 'text-yellow-400', icon: Truck },
+  air:  { label: 'Air',  color: 'text-blue-400',   icon: Plane },
+  sea:  { label: 'Sea',  color: 'text-cyan-400',   icon: Ship  },
 }
 
 const STATUS_META: Record<ShipmentStatus, { label: string; color: string; bg: string; icon: React.ElementType }> = {
@@ -99,6 +115,9 @@ export function LogisticsView({ project }: Props) {
         ))}
       </div>
 
+      {/* Delivery route map */}
+      <LogisticsMap shipments={shipments} />
+
       {/* Inventory pipeline summary */}
       <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4">
@@ -146,7 +165,7 @@ export function LogisticsView({ project }: Props) {
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-gray-800 text-[10px] text-gray-500 uppercase tracking-wider">
-              {['Site', 'Country', 'AP Model', 'Qty', 'Carrier', 'ETA', 'Status'].map(h => (
+              {['Site', 'Country', 'Hub', 'Mode', 'AP Model', 'Qty', 'Carrier', 'ETA', 'Status'].map(h => (
                 <th key={h} className="text-left py-2 px-3 font-medium">{h}</th>
               ))}
             </tr>
@@ -155,10 +174,18 @@ export function LogisticsView({ project }: Props) {
             {filtered.map(s => {
               const meta = STATUS_META[s.status]
               const Icon = meta.icon
+              const modeMeta = MODE_META[s.mode]
+              const ModeIcon = modeMeta.icon
               return (
                 <tr key={s.siteId} className="border-b border-gray-800/50 hover:bg-gray-900/50">
                   <td className="py-2 px-3 text-white font-medium truncate max-w-[200px]">{s.siteName}</td>
                   <td className="py-2 px-3 text-gray-400">{s.country}</td>
+                  <td className="py-2 px-3 text-gray-400">{s.hub}</td>
+                  <td className="py-2 px-3">
+                    <span className={`inline-flex items-center gap-1 ${modeMeta.color}`}>
+                      <ModeIcon className="w-3 h-3" /> {modeMeta.label}
+                    </span>
+                  </td>
                   <td className="py-2 px-3 font-mono text-gray-300">{s.apModel}</td>
                   <td className="py-2 px-3 text-gray-300">{s.qty}</td>
                   <td className="py-2 px-3 text-gray-400">{s.carrier}</td>
