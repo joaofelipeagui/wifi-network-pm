@@ -2,10 +2,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
-  Wifi, ArrowLeft, Plus, Trash2, Globe, Radio, CheckCircle,
-  Clock, AlertTriangle, LogOut, ChevronDown,
+  Wifi, ArrowLeft, Plus, Trash2, Globe, Radio, LogOut, ChevronDown,
 } from 'lucide-react'
-import { getUser, getProject, saveProject } from '@/lib/store'
+import { getUser, getProject, saveProject, saveUser } from '@/lib/store'
 import {
   WifiProject, WifiSite, WifiUser, WifiRole,
   SiteType, SiteStatus,
@@ -106,16 +105,16 @@ function SitesPanel({ project, onUpdate, canEdit }: { project: WifiProject; onUp
 
   function addSite(data: Omit<WifiSite, 'id' | 'createdAt'>) {
     const now = new Date().toISOString()
-    project.sites.push({ ...data, id: `site_${Date.now()}`, createdAt: now })
-    saveProject(project)
+    const updated = { ...project, sites: [...project.sites, { ...data, id: `site_${Date.now()}`, createdAt: now }] }
+    saveProject(updated)
     onUpdate()
     setAddOpen(false)
   }
 
   function deleteSite(id: string) {
     if (!confirm('Remove this site?')) return
-    project.sites = project.sites.filter(s => s.id !== id)
-    saveProject(project)
+    const updated = { ...project, sites: project.sites.filter(s => s.id !== id) }
+    saveProject(updated)
     onUpdate()
   }
 
@@ -265,7 +264,7 @@ export default function ProjectPage() {
   function switchRole(r: WifiRole) {
     if (!user) return
     const updated = { ...user, role: r }
-    localStorage.setItem('wifi_pm_user', JSON.stringify(updated))
+    saveUser(updated)
     setUser(updated)
     setRoleMenuOpen(false)
     const tabs = ROLE_TABS[r]
