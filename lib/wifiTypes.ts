@@ -431,9 +431,11 @@ const EVENT_TEMPLATES: { type: WifiEventType; make: (ap: SiteAP, seed: number) =
 
 export function generateInitialEvents(aps: SiteAP[]): WifiEvent[] {
   if (aps.length === 0) return []
+  // Scale history volume with fleet size — roughly 3 events per AP, capped for UI performance
+  const count = Math.min(600, Math.max(40, aps.length * 3))
   const events: WifiEvent[] = []
   const now = Date.now()
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < count; i++) {
     const ap   = aps[i % aps.length]
     const tpl  = EVENT_TEMPLATES[i % EVENT_TEMPLATES.length]
     const seed = i * 17 + 3
@@ -449,7 +451,7 @@ export function generateInitialEvents(aps: SiteAP[]): WifiEvent[] {
       severity:  meta.severity,
       message,
       detail,
-      timestamp: new Date(now - (40 - i) * sr(seed, 60000, 360000)).toISOString(),
+      timestamp: new Date(now - (count - i) * sr(seed, 60000, 360000)).toISOString(),
     })
   }
   return events.reverse()

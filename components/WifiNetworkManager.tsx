@@ -398,7 +398,7 @@ export function WifiNetworkManager({ project }: Props) {
   const aps = useMemo(() => generateSiteAPs(project.sites), [project])
 
   useEffect(() => {
-    setEvents(generateInitialEvents(aps))
+    setEvents(generateInitialEvents(aps).slice(0, 200))
   }, [aps])
 
   const countRef = useRef(0)

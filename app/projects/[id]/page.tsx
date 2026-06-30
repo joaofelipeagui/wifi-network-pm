@@ -11,18 +11,19 @@ import {
   ROLE_LABELS, ROLE_COLORS, SITE_TYPE_LABELS, SITE_STATUS_COLORS,
 } from '@/lib/types'
 import { WifiNetworkManager } from '@/components/WifiNetworkManager'
+import { LogisticsView } from '@/components/LogisticsView'
 
 // ── Role tab definitions ───────────────────────────────────────────────────────
-type Tab = 'dashboard' | 'sites' | 'network'
+type Tab = 'dashboard' | 'sites' | 'network' | 'logistics'
 
 const ROLE_TABS: Record<WifiRole, { id: Tab; label: string }[]> = {
   network_engineer:  [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }],
   noc_operator:      [{ id: 'dashboard', label: 'Dashboard' }, { id: 'network', label: 'Network Monitor' }],
-  site_manager:      [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }],
-  director:          [{ id: 'dashboard', label: 'Executive View' }, { id: 'network', label: 'Network Summary' }],
-  program_manager:   [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }],
-  solutions_manager: [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }],
-  tech_director:     [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }],
+  site_manager:      [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }, { id: 'logistics', label: 'Logistics' }],
+  director:          [{ id: 'dashboard', label: 'Executive View' }, { id: 'network', label: 'Network Summary' }, { id: 'logistics', label: 'Logistics' }],
+  program_manager:   [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }, { id: 'logistics', label: 'Logistics' }],
+  solutions_manager: [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }, { id: 'logistics', label: 'Logistics' }],
+  tech_director:     [{ id: 'dashboard', label: 'Dashboard' }, { id: 'sites', label: 'Sites' }, { id: 'network', label: 'Network Monitor' }, { id: 'logistics', label: 'Logistics' }],
 }
 
 const SITE_TYPES: SiteType[] = ['office', 'warehouse', 'retail', 'campus', 'outdoor', 'industrial']
@@ -332,9 +333,10 @@ export default function ProjectPage() {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-6 py-6">
-        {tab === 'dashboard' && <DashboardPanel project={project} />}
-        {tab === 'sites'     && <SitesPanel project={project} onUpdate={reload} canEdit={canEdit} />}
-        {tab === 'network'   && <WifiNetworkManager project={project} />}
+        {tab === 'dashboard'  && <DashboardPanel project={project} />}
+        {tab === 'sites'      && <SitesPanel project={project} onUpdate={reload} canEdit={canEdit} />}
+        {tab === 'network'    && <WifiNetworkManager project={project} />}
+        {tab === 'logistics'  && <LogisticsView project={project} />}
       </main>
     </div>
   )
